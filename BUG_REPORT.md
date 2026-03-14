@@ -6,13 +6,13 @@ Location:
 backend/src/config/db.js
 
 Problem:
-Database credentials are hardcoded in the source code.
+Database credentials are hardcoded in the code.
 
 Impact:
-This is a security vulnerability because sensitive data is exposed.
+Security risk because credentials are exposed.
 
 Fix:
-Move credentials to environment variables using a .env file.
+Use environment variables (.env).
 
 
 ## Issue 2: Incorrect Proxy Configuration
@@ -21,10 +21,10 @@ Location:
 frontend/package.json
 
 Problem:
-Proxy is set to http://backend:3001 which only works with Docker.
+Proxy is set to http://backend:3001 which works only with Docker.
 
 Impact:
-When running locally, the frontend cannot connect to the backend API.
+When running locally, frontend cannot connect to backend.
 
 Fix:
 Change proxy to http://localhost:3001.
@@ -36,13 +36,13 @@ Location:
 backend/src/routes/orders.js
 
 Problem:
-User input such as quantity or product ID is not validated.
+User inputs are not validated.
 
 Impact:
-Invalid or malicious data may enter the database.
+Invalid data may be stored in database.
 
 Fix:
-Add validation checks before processing the request.
+Add validation checks before inserting.
 
 
 ## Issue 4: No Proper Error Handling
@@ -51,25 +51,25 @@ Location:
 backend/src/index.js
 
 Problem:
-Database queries do not consistently use try/catch blocks.
+Database queries are not wrapped in try/catch.
 
 Impact:
-Server may crash when a query fails.
+Server may crash on error.
 
 Fix:
-Add proper error handling and return clear error responses.
+Add proper error handling.
 
 
 ## Issue 5: Potential SQL Injection Risk
 
 Location:
-backend API queries
+backend SQL queries
 
 Problem:
-User input may be directly inserted into SQL queries.
+User input may be directly used in SQL queries.
 
 Impact:
-Attackers could manipulate the database.
+Database manipulation possible.
 
 Fix:
-Use parameterized queries with placeholders.
+Use parameterized queries.
