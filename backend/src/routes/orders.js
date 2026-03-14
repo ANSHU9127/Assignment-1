@@ -56,9 +56,55 @@ router.get('/', async (req, res) => {
 // BUG: Race condition - read inventory, then decrement separately. Two concurrent
 // requests can both read inventory=1, both pass the check, and both decrement.
 router.post('/', async (req, res) => {
+  const client = await pool.connect();
+
   try {
     const { customer_id, product_id, quantity, shipping_address } = req.body;
 
+    await client.query('BEGIN');
+
+    const productResult = await client.query(
+      'SELECT * FROM products WHERE id=$1 FOR UPDATE',
+      [product_id]
+    );
+
+    if (!productResult.rows.length) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Product not found' });
+    }
+
+    const product = productResult.rows[0];
+
+    if (product.inventory_count < quantity) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Insufficient inventory' });
+    }
+
+    const total_amount = product.price * quantity;
+
+    const orderResult = await client.query(
+      `INSERT INTO orders 
+      (customer_id, product_id, quantity, total_amount, shipping_address, status)
+      VALUES ($1,$2,$3,$4,$5,'pending') RETURNING *`,
+      [customer_id, product_id, quantity, total_amount, shipping_address]
+    );
+
+    await client.query(
+      'UPDATE products SET inventory_count = inventory_count - $1 WHERE id=$2',
+      [quantity, product_id]
+    );
+
+    await client.query('COMMIT');
+
+    res.json(orderResult.rows[0]);
+
+  } catch (err) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: 'Failed to create order' });
+  } finally {
+    client.release();
+  }
+});
     // Check inventory
     const productResult = await pool.query('SELECT * FROM products WHERE id = $1', [product_id]);
     if (productResult.rows.length === 0) {
