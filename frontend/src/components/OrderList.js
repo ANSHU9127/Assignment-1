@@ -29,6 +29,21 @@ function OrderList() {
     if (sortDir === 'asc') return aVal > bVal ? 1 : -1;
     return aVal < bVal ? 1 : -1;
   });
+const cancelOrder = async (id) => {
+  const confirm = window.confirm("Are you sure you want to cancel this order?");
+  if (!confirm) return;
+
+  await fetch(`/api/orders/${id}/cancel`, {
+    method: "POST",
+  });
+
+  window.location.reload();
+};
+{(order.status === "pending" || order.status === "confirmed") && (
+  <button onClick={() => cancelOrder(order.id)}>
+    Cancel
+  </button>
+)}
 
   const handleSort = (field) => {
     if (field === sortField) {
