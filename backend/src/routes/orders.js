@@ -31,23 +31,24 @@ router.get('/', async (req, res) => {
 });
 
 // Get single order
-router.get('/:id', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const result = await pool.query(
-      `SELECT o.*, c.name as customer_name, c.email as customer_email, 
-              p.name as product_name, p.price as product_price
-       FROM orders o
-       JOIN customers c ON o.customer_id = c.id
-       JOIN products p ON o.product_id = p.id
-       WHERE o.id = $1`,
-      [req.params.id]
-    );
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Order not found' });
-    }
-    res.json(result.rows[0]);
+    const result = await pool.query(`
+      SELECT 
+        o.*,
+        c.name AS customer_name,
+        c.email AS customer_email,
+        p.name AS product_name,
+        p.price AS product_price
+      FROM orders o
+      JOIN customers c ON o.customer_id = c.id
+      JOIN products p ON o.product_id = p.id
+      ORDER BY o.created_at DESC
+    `);
+
+    res.json(result.rows);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch order' });
+    res.status(500).json({ error: 'Failed to fetch orders' });
   }
 });
 
