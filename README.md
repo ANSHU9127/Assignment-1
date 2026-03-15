@@ -104,7 +104,7 @@ We are **not** looking for:
 ## Timeline
 
 You have **3 days** from receiving this repo. If you need more time, let us know — we'd rather see quality work than rushed code.
-Assignment solution by Anshu
+Aecho "Assignment solution by Anshu" >> README.md
 Good luck!
 fix for assignment
 update
